@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import "@/App.css";
 import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
@@ -28,11 +28,10 @@ import {
   Tooltip,
   Legend,
 } from "chart.js";
-import { Bar, Doughnut, Line } from "react-chartjs-2";
+import { Bar, Doughnut } from "react-chartjs-2";
 import { 
   AlertTriangle, 
   Flame, 
-  Waves, 
   Activity, 
   MapPin, 
   Navigation, 
@@ -41,18 +40,14 @@ import {
   Mountain,
   Cloud,
   Target,
-  Clock,
-  Shield,
-  Database,
-  Filter,
-  Eye,
-  EyeOff
+  MessageCircle,
+  CheckCircle,
+  User,
+  Shield
 } from "lucide-react";
 import { ScrollArea } from "./components/ui/scroll-area";
-import { Button } from "./components/ui/button";
 import { Badge } from "./components/ui/badge";
 import { Separator } from "./components/ui/separator";
-import { Switch } from "./components/ui/switch";
 
 // Register Chart.js components
 ChartJS.register(
@@ -74,6 +69,273 @@ ChartJS.defaults.borderColor = "#27272A";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
 
+// ==================== USERNAME POOL (300+ usernames) ====================
+const usernamePool = [
+  "zoe_lines","liam.dev","ethan.codes","mia.travel","alex_pixels","nora_stream","sam_bytes","leo.motion",
+  "ella_notes","ryan_wave","lucy.grid","jake.cloud","sophia.spark","noah.tracks","olivia.frames","ava.codes",
+  "isabella.notes","logan.wave","amelia.spark","jackson.bytes","harper.stream","mason.grid","ella.pixel",
+  "lucas.lines","scarlett.motion","henry.notes","chloe.spark","grace.bytes","owen.wave","lily.frames",
+  "aryan_srk","rahul4srk","srkverse","kingkhan.diary","srk_updates24","srkframes","srk_moments",
+  "ranbirverse","rk_diaries","ranbir.zone","rkframes","ranbirupdates",
+  "ranveer.diaries","veer_updates","ranveer.live","ranveer.zone",
+  "aliaframes","alia_daily","alia.vibes","alia_updates",
+  "deepika.frames","deepika.lens","dp_diary","dp_updates",
+  "charanframes","ramcharan.diary","charan_zone","rc_updates","charan_live",
+  "ntr_diaries","tarak_updates","tarak.zone","tarak_live","ntr_world",
+  "maheshframes","mahesh.daily","mahesh_zone","mb_updates","superstar_mb",
+  "allu_frames","alluarjun_daily","bunny_updates","bunny.zone","aa_moments",
+  "prabhas.world","prabhasframes","darling_updates","prabhas_zone","prabhas.lens",
+  "yashverse","rockybhai.diary","kgf_moments","yash.daily","rocky_updates",
+  "thalapathyframes","vijay_daily","vijay_updates","thalapathy.zone",
+  "ajithframes","ajith_updates","ajithverse","ajith_zone",
+  "aarav.dev","vihaan.codes","advik.stream","ishaan.grid","arjun.wave","dev.pixel",
+  "kabir.notes","reyaan.spark","atharv.bytes","samar.lines","krish.frames",
+  "anish.motion","aryav.cloud","harsh.grid","karan.wave","manav.dev","yuvraj.codes",
+  "rahul.stream","vishal.pixel","siddharth.bytes","tanay.lines","aditya.frames",
+  "kevin.stream","lucas.pixel","ethan.wave","daniel.codes","mason.bytes","oliver.lines",
+  "jackson.frames","aiden.grid","logan.dev","james.cloud","henry.stream","samuel.wave",
+  "sebastian.pixel","jack.codes","owen.bytes","wyatt.lines","levi.frames","julian.grid",
+  "zoey.spark","ella.stream","scarlett.pixel","chloe.wave","penelope.codes",
+  "riley.bytes","lillian.lines","natalie.frames","violet.grid","stella.dev",
+  "aurora.cloud","savannah.stream","brooklyn.wave","bella.pixel","claire.codes",
+  "skylar.bytes","paisley.lines","everly.frames","anna.grid","caroline.dev",
+  "techwave01","cloudcoder","dataframesx","pixelrunner","devmatrix","gridlogic",
+  "stackvector","bytehorizon","streamsyntax","codespiral","logicpulse",
+  "matrixdrift","nodehacker","pixelcircuit","webfusion","scriptnavigator",
+  "debugmotion","cloudoperator","devnavigator","syntaxarray",
+  "travelwithleo","urbanframes","citypixel","mountainwave","coastlinesdaily",
+  "nightframes","sunsetmotion","stormwatcher","earthtracker","globalviewer",
+  "mapobserver","satelliteframes","weatherpulse","oceanmotion","naturebytes",
+  "wildframe","skyobserver","cloudframes","stormframes","horizonwatch",
+  "user_alpha01","user_alpha02","user_alpha03","user_alpha04","user_alpha05",
+  "user_beta01","user_beta02","user_beta03","user_beta04","user_beta05",
+  "user_gamma01","user_gamma02","user_gamma03","user_gamma04","user_gamma05",
+  "observer101","observer102","observer103","observer104","observer105",
+  "watcher201","watcher202","watcher203","watcher204","watcher205",
+  "citizen_alert1","citizen_alert2","citizen_alert3","citizen_alert4","citizen_alert5",
+  "ground_report1","ground_report2","ground_report3","ground_report4","ground_report5",
+  "reporter_live1","reporter_live2","reporter_live3","reporter_live4","reporter_live5",
+  "newswatch24","globalalert","crisisobserver","stormupdate","quakewatch",
+  "floodreport","alertmonitor","weatherobserver","disastertracker","earthalert",
+  "geo_viewer","map_explorer","terrainwatch","globalinsight","dataobserver",
+  "riskmonitor","impactviewer","hazardtracker","responsewatch","situationalview",
+  "bob74","dhruv_dk","seungcheol09","ayaan_k","sophia.w","marcus17","rahul_21","emma_w",
+  "alex_reporter","maya_news","sam_onsite","chris_watch","jamie_alert","taylor_live",
+  "jordan_update","casey_report","morgan_view","drew_monitor","quinn_track","blake_wire",
+  "emergency_feed1","emergency_feed2","emergency_feed3","realtime_alert","instant_news",
+  "breaking_now","alert_system","rapid_response","crisis_central","event_tracker",
+  "seismic_watch","tremor_alert","quake_monitor","shake_report","tectonic_news",
+  "volcano_watch","lava_alert","eruption_news","magma_monitor","ash_tracker",
+  "storm_chaser1","storm_chaser2","hurricane_watch","cyclone_alert","tornado_tracker",
+  "flood_monitor","rain_watch","deluge_alert","water_level","river_watch",
+  "fire_spotter","blaze_alert","wildfire_news","smoke_watch","burn_tracker",
+  "rescue_team1","rescue_team2","first_responder","ems_alert","medic_onscene",
+  "local_news1","local_news2","community_alert","neighborhood_watch","district_report",
+  "global_monitor","world_watch","international_alert","cross_border","regional_news",
+  "satellite_eye","drone_view","aerial_watch","sky_monitor","orbit_tracker",
+  "data_stream","info_flow","news_pulse","alert_wave","signal_watch",
+  "civic_duty","public_safety","community_guard","citizen_watch","people_alert",
+  "metro_news","urban_alert","city_watch","downtown_report","suburban_monitor",
+  "coastal_watch","beach_alert","shore_monitor","ocean_news","marine_tracker",
+  "mountain_watch","alpine_alert","peak_monitor","highland_news","summit_tracker",
+  "desert_watch","arid_alert","dune_monitor","sand_news","oasis_tracker",
+  "forest_watch","woodland_alert","tree_monitor","jungle_news","canopy_tracker",
+  "arctic_watch","polar_alert","ice_monitor","frozen_news","glacier_tracker",
+  "tropical_watch","equator_alert","humid_monitor","monsoon_news","rainy_tracker",
+  "weather_pro1","weather_pro2","climate_watch","atmosphere_alert","sky_news",
+  "tech_alert1","tech_alert2","digital_watch","cyber_monitor","network_news",
+  "safety_first","secure_watch","protect_alert","guard_monitor","defense_news"
+];
+
+// ==================== USER RELIABILITY SCORES ====================
+const userReliabilityScores = {
+  "bob74": 60,
+  "dhruv_dk": 70,
+  "seungcheol09": 65,
+  "ayaan_k": 55,
+  "sophia.w": 80,
+  "marcus17": 75,
+  "rahul_21": 68,
+  "emma_w": 72,
+  "newswatch24": 85,
+  "globalalert": 88,
+  "crisisobserver": 82,
+  "emergency_feed1": 90,
+  "emergency_feed2": 90,
+  "first_responder": 95,
+  "rescue_team1": 92,
+  "local_news1": 78,
+  "weather_pro1": 85,
+  "seismic_watch": 88,
+  "volcano_watch": 86,
+  "storm_chaser1": 80,
+  "fire_spotter": 82
+};
+
+// ==================== DISASTER MESSAGE TEMPLATES ====================
+const disasterMessages = {
+  earthquake: [
+    "Strong tremor felt here. Buildings shaking.",
+    "Emergency alerts triggered after the earthquake.",
+    "Significant shaking reported in the area.",
+    "Ground movement detected, people evacuating.",
+    "Seismic activity confirmed, stay alert.",
+    "Multiple aftershocks expected. Seeking shelter.",
+    "Infrastructure damage reported in some areas.",
+    "Earthquake just hit, everyone check on neighbors.",
+    "Felt the ground shake for several seconds.",
+    "Emergency services responding to earthquake damage.",
+    "Buildings swaying, everyone stay calm and safe.",
+    "Power outages reported after the tremor.",
+    "Checking on family after that intense shake.",
+    "Roads cracked in several locations.",
+    "Tsunami warning issued for coastal areas."
+  ],
+  wildfire: [
+    "Smoke visible on the horizon.",
+    "Fire spreading rapidly, evacuations underway.",
+    "Air quality deteriorating due to wildfire smoke.",
+    "Flames approaching residential areas.",
+    "Firefighters battling the blaze.",
+    "Mandatory evacuation orders issued.",
+    "Roads closed due to fire danger.",
+    "Ash falling from the sky, stay indoors.",
+    "Wildlife fleeing the fire zone.",
+    "Fire crews requesting additional support.",
+    "Visibility near zero due to smoke.",
+    "Emergency shelters opening for evacuees.",
+    "Wind spreading the fire quickly.",
+    "Helicopters dropping water on the flames.",
+    "Community rallying to support displaced residents."
+  ],
+  volcano: [
+    "Volcanic activity increasing, ash cloud forming.",
+    "Eruption warning issued for nearby areas.",
+    "Lava flow detected on the mountain.",
+    "Seismic activity near the volcano.",
+    "Ash fall advisory in effect.",
+    "Monitoring stations reporting increased tremors.",
+    "Gas emissions rising from the crater.",
+    "Evacuation zones expanded around volcano.",
+    "Pyroclastic flow danger, stay away.",
+    "Volcanic lightning observed in ash cloud.",
+    "Ground deformation detected near summit.",
+    "Aviation advisory issued due to ash.",
+    "Hot springs temperature rising rapidly.",
+    "Sulfur smell intensifying in the region.",
+    "Historical eruption pattern suggests more activity."
+  ],
+  storm: [
+    "Heavy rain causing flash flooding.",
+    "Wind speeds increasing rapidly.",
+    "Storm surge warning for coastal areas.",
+    "Seek shelter immediately, tornado warning.",
+    "Power lines down across the region.",
+    "Emergency services stretched thin.",
+    "Roads impassable due to flooding.",
+    "Lightning strikes causing fires.",
+    "Hail damaging vehicles and buildings.",
+    "Storm intensity exceeding predictions.",
+    "Communication towers affected by weather.",
+    "Public transport suspended until storm passes.",
+    "Trees falling, stay away from windows.",
+    "Storm expected to last several hours.",
+    "Basement flooding reported in low areas."
+  ],
+  weather: [
+    "Severe weather alert in effect.",
+    "Conditions deteriorating rapidly.",
+    "Stay indoors until further notice.",
+    "Emergency broadcasts on all channels.",
+    "Weather pattern causing widespread concern.",
+    "Temperature dropping significantly.",
+    "Visibility reduced to near zero.",
+    "Ice forming on roads and bridges.",
+    "Heavy precipitation expected to continue.",
+    "Weather front moving through the area."
+  ]
+};
+
+// ==================== DISPLAY NAME GENERATOR ====================
+const generateDisplayName = (username) => {
+  const parts = username.replace(/[._]/g, ' ').split(/(?=[A-Z])|[0-9]+/).filter(Boolean);
+  return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join(' ').trim() || username;
+};
+
+// ==================== CREDIBILITY CALCULATION ====================
+const calculateCredibilityScore = (username, severity, tweetCount) => {
+  // User Reliability (0.4 weight)
+  const userReliability = userReliabilityScores[username] || 50;
+  
+  // Disaster Severity Weight (0.3 weight)
+  const severityWeights = {
+    severe: 90,
+    moderate: 65,
+    mild: 40
+  };
+  const severityWeight = severityWeights[severity] || 50;
+  
+  // Tweet Similarity Score (0.3 weight) - based on tweet count
+  let similarityScore;
+  if (tweetCount >= 5) {
+    similarityScore = 90;
+  } else if (tweetCount >= 3) {
+    similarityScore = 70;
+  } else {
+    similarityScore = 40;
+  }
+  
+  // Calculate final score
+  const credibility = (userReliability * 0.4) + (severityWeight * 0.3) + (similarityScore * 0.3);
+  
+  return Math.min(100, Math.max(0, Math.round(credibility)));
+};
+
+// ==================== GENERATE SOCIAL RESPONSES ====================
+const generateSocialResponses = (disaster) => {
+  const type = disaster.type || "earthquake";
+  const severity = disaster.severity || "mild";
+  const messages = disasterMessages[type] || disasterMessages.earthquake;
+  
+  // Generate 3-5 tweets
+  const tweetCount = Math.floor(Math.random() * 3) + 3; // 3-5 tweets
+  const usedUsernames = new Set();
+  const responses = [];
+  
+  // Shuffle and select unique usernames
+  const shuffledPool = [...usernamePool].sort(() => Math.random() - 0.5);
+  
+  for (let i = 0; i < tweetCount && i < shuffledPool.length; i++) {
+    const username = shuffledPool[i];
+    if (usedUsernames.has(username)) continue;
+    usedUsernames.add(username);
+    
+    const message = messages[Math.floor(Math.random() * messages.length)];
+    const isVerified = userReliabilityScores[username] >= 75 || Math.random() > 0.7;
+    const minutesAgo = Math.floor(Math.random() * 30) + 1;
+    
+    responses.push({
+      username,
+      displayName: generateDisplayName(username),
+      profileImage: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`,
+      verified: isVerified,
+      timestamp: `${minutesAgo} min ago`,
+      message,
+      credibilityScore: calculateCredibilityScore(username, severity, tweetCount)
+    });
+  }
+  
+  // Sort by credibility (highest first)
+  return responses.sort((a, b) => b.credibilityScore - a.credibilityScore);
+};
+
+// ==================== CREDIBILITY COLOR ====================
+const getCredibilityColor = (score) => {
+  if (score >= 80) return { bg: "bg-emerald-500/20", text: "text-emerald-400", border: "border-emerald-500/30" };
+  if (score >= 60) return { bg: "bg-yellow-500/20", text: "text-yellow-400", border: "border-yellow-500/30" };
+  return { bg: "bg-red-500/20", text: "text-red-400", border: "border-red-500/30" };
+};
+
 // Hot regions data
 const HOT_REGIONS = [
   { name: "Japan", lat: 36.2048, lon: 138.2529 },
@@ -84,7 +346,7 @@ const HOT_REGIONS = [
 ];
 
 // Create custom marker icons
-const createMarkerIcon = (severity, type) => {
+const createMarkerIcon = (severity) => {
   const colors = {
     severe: "#EF4444",
     moderate: "#F97316",
@@ -142,7 +404,7 @@ const getDisasterIcon = (type) => {
 
 // Calculate distance between two points (Haversine formula)
 const calculateDistance = (lat1, lon1, lat2, lon2) => {
-  const R = 6371; // Earth's radius in km
+  const R = 6371;
   const dLat = ((lat2 - lat1) * Math.PI) / 180;
   const dLon = ((lon2 - lon1) * Math.PI) / 180;
   const a =
@@ -156,7 +418,7 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
 };
 
 // Map controller component
-const MapController = ({ userLocation, flyToLocation }) => {
+const MapController = ({ flyToLocation }) => {
   const map = useMap();
   
   useEffect(() => {
@@ -170,7 +432,62 @@ const MapController = ({ userLocation, flyToLocation }) => {
   return null;
 };
 
-// Main Dashboard Component
+// ==================== SOCIAL FEED COMPONENT ====================
+const SocialFeed = ({ disaster }) => {
+  const socialResponses = useMemo(() => {
+    if (disaster.socialResponses && disaster.socialResponses.length > 0) {
+      return disaster.socialResponses;
+    }
+    return generateSocialResponses(disaster);
+  }, [disaster]);
+
+  return (
+    <div className="social-feed" data-testid="social-feed">
+      <h3 className="section-title mb-3">
+        <MessageCircle className="text-blue-400" />
+        Live Social Response
+      </h3>
+      <div className="social-feed-container">
+        {socialResponses.map((response, index) => {
+          const credColor = getCredibilityColor(response.credibilityScore);
+          return (
+            <div 
+              key={`${response.username}-${index}`} 
+              className="tweet-card"
+              data-testid={`tweet-card-${index}`}
+            >
+              <div className="tweet-header">
+                <img 
+                  src={response.profileImage} 
+                  alt={response.displayName}
+                  className="tweet-avatar"
+                />
+                <div className="tweet-user-info">
+                  <div className="tweet-name-row">
+                    <span className="tweet-display-name">{response.displayName}</span>
+                    {response.verified && (
+                      <CheckCircle className="w-4 h-4 text-blue-400 verified-badge" />
+                    )}
+                  </div>
+                  <span className="tweet-username">@{response.username} • {response.timestamp}</span>
+                </div>
+              </div>
+              <p className="tweet-message">{response.message}</p>
+              <div className={`credibility-badge ${credColor.bg} ${credColor.border}`}>
+                <Shield className={`w-3 h-3 ${credColor.text}`} />
+                <span className={`credibility-score ${credColor.text}`}>
+                  Credibility: {response.credibilityScore}%
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ==================== MAIN DASHBOARD COMPONENT ====================
 function App() {
   const [disasters, setDisasters] = useState([]);
   const [statistics, setStatistics] = useState({ severe: 0, moderate: 0, mild: 0 });
@@ -202,7 +519,6 @@ function App() {
       setStatistics(data.statistics || { severe: 0, moderate: 0, mild: 0 });
       setByType(data.by_type || {});
       
-      // Calculate nearby disasters if user location exists
       if (userLocation) {
         updateNearbyDisasters(data.disasters || [], userLocation);
       }
@@ -213,7 +529,6 @@ function App() {
     }
   }, [userLocation]);
 
-  // Update nearby disasters calculation
   const updateNearbyDisasters = (disasterList, location) => {
     const nearby = disasterList
       .map(d => ({
@@ -238,56 +553,46 @@ function App() {
     }
   };
 
-  // Get user location
   useEffect(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          const loc = {
+          setUserLocation({
             lat: position.coords.latitude,
             lon: position.coords.longitude
-          };
-          setUserLocation(loc);
+          });
         },
-        (error) => {
-          console.log("Geolocation error:", error);
-          // Default to San Francisco if geolocation fails
+        () => {
           setUserLocation({ lat: 37.7749, lon: -122.4194 });
         }
       );
     }
   }, []);
 
-  // Fetch data on mount and every 60 seconds
   useEffect(() => {
     fetchDisasters();
     const interval = setInterval(fetchDisasters, 60000);
     return () => clearInterval(interval);
   }, [fetchDisasters]);
 
-  // Update nearby when user location or disasters change
   useEffect(() => {
     if (userLocation && disasters.length > 0) {
       updateNearbyDisasters(disasters, userLocation);
     }
   }, [userLocation, disasters]);
 
-  // Handle disaster marker click
   const handleDisasterClick = (disaster) => {
     setSelectedDisaster(disaster);
   };
 
-  // Handle hot region click
   const handleHotRegionClick = (region) => {
     setFlyToLocation(region);
   };
 
-  // Toggle filter
   const toggleFilter = (type) => {
     setFilters(prev => ({ ...prev, [type]: !prev[type] }));
   };
 
-  // Filter disasters based on active filters
   const filteredDisasters = disasters.filter(d => {
     if (d.type === "storm" || d.type === "weather") {
       return filters.storm || filters.weather;
@@ -295,7 +600,6 @@ function App() {
     return filters[d.type];
   });
 
-  // Chart data
   const magnitudeChartData = {
     labels: ["0-2", "2-4", "4-6", "6-8", "8+"],
     datasets: [{
@@ -317,7 +621,7 @@ function App() {
     datasets: [{
       data: [
         byType.earthquake || 0,
-        (byType.storm || 0),
+        byType.storm || 0,
         byType.wildfire || 0,
         byType.volcano || 0
       ],
@@ -329,9 +633,7 @@ function App() {
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-    },
+    plugins: { legend: { display: false } },
     scales: {
       x: { grid: { display: false } },
       y: { grid: { color: "#27272A" } }
@@ -341,9 +643,7 @@ function App() {
   const doughnutOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-    },
+    plugins: { legend: { display: false } },
     cutout: "60%",
   };
 
@@ -398,61 +698,71 @@ function App() {
               Disaster Details
             </h2>
             {selectedDisaster ? (
-              <div className="info-card disaster-detail" data-testid="disaster-detail-card">
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge 
-                    variant="outline" 
-                    className={`disaster-type-badge ${
-                      selectedDisaster.type === "earthquake" ? "border-red-500 text-red-500" :
-                      selectedDisaster.type === "wildfire" ? "border-orange-500 text-orange-500" :
-                      selectedDisaster.type === "volcano" ? "border-yellow-500 text-yellow-500" :
-                      "border-blue-500 text-blue-500"
-                    }`}
-                  >
-                    {getDisasterIcon(selectedDisaster.type)}
-                    {selectedDisaster.type}
-                  </Badge>
-                </div>
-                
-                <h3 className="text-sm font-semibold text-white mb-3 leading-tight">
-                  {selectedDisaster.name}
-                </h3>
-                
-                <div className="info-row">
-                  <span className="info-label">Location</span>
-                  <span className="info-value text-xs">{selectedDisaster.location_name || "Unknown"}</span>
-                </div>
-                <div className="info-row">
-                  <span className="info-label">Time</span>
-                  <span className="info-value text-xs">
-                    {new Date(selectedDisaster.time).toLocaleString()}
-                  </span>
-                </div>
-                <div className="info-row">
-                  <span className="info-label">Severity</span>
-                  <span className={`info-value text-${selectedDisaster.severity}`}>
-                    {selectedDisaster.severity_value.toFixed(1)}
-                  </span>
-                </div>
-                <div className="info-row">
-                  <span className="info-label">Credibility</span>
-                  <span className="info-value">{selectedDisaster.credibility}%</span>
-                </div>
-                <div className="info-row">
-                  <span className="info-label">Source</span>
-                  <span className="info-value">{selectedDisaster.source}</span>
-                </div>
-                
-                <div className={`severity-indicator bg-${selectedDisaster.severity} border-${selectedDisaster.severity}`}>
-                  <div className={`severity-dot bg-${selectedDisaster.severity === "severe" ? "[#EF4444]" : selectedDisaster.severity === "moderate" ? "[#F97316]" : "[#EAB308]"}`} 
-                       style={{ backgroundColor: selectedDisaster.severity === "severe" ? "#EF4444" : selectedDisaster.severity === "moderate" ? "#F97316" : "#EAB308" }}></div>
-                  <span className={`text-xs font-semibold uppercase ${
-                    selectedDisaster.severity === "severe" ? "text-red-400" :
-                    selectedDisaster.severity === "moderate" ? "text-orange-400" : "text-yellow-400"
+              <div className="disaster-detail-section" data-testid="disaster-detail-card">
+                <div className="info-card">
+                  <div className="flex items-center gap-2 mb-3">
+                    <Badge 
+                      variant="outline" 
+                      className={`disaster-type-badge ${
+                        selectedDisaster.type === "earthquake" ? "border-red-500 text-red-500" :
+                        selectedDisaster.type === "wildfire" ? "border-orange-500 text-orange-500" :
+                        selectedDisaster.type === "volcano" ? "border-yellow-500 text-yellow-500" :
+                        "border-blue-500 text-blue-500"
+                      }`}
+                    >
+                      {getDisasterIcon(selectedDisaster.type)}
+                      {selectedDisaster.type}
+                    </Badge>
+                  </div>
+                  
+                  <h3 className="text-sm font-semibold text-white mb-3 leading-tight">
+                    {selectedDisaster.name}
+                  </h3>
+                  
+                  <div className="info-row">
+                    <span className="info-label">Location</span>
+                    <span className="info-value text-xs">{selectedDisaster.location_name || "Unknown"}</span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Time</span>
+                    <span className="info-value text-xs">
+                      {new Date(selectedDisaster.time).toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Severity</span>
+                    <span className={`info-value ${
+                      selectedDisaster.severity === "severe" ? "text-red-400" :
+                      selectedDisaster.severity === "moderate" ? "text-orange-400" : "text-yellow-400"
+                    }`}>
+                      {selectedDisaster.severity_value.toFixed(1)} ({selectedDisaster.severity})
+                    </span>
+                  </div>
+                  <div className="info-row">
+                    <span className="info-label">Source</span>
+                    <span className="info-value">{selectedDisaster.source}</span>
+                  </div>
+                  
+                  <div className={`severity-indicator ${
+                    selectedDisaster.severity === "severe" ? "bg-red-500/10 border-red-500/30" :
+                    selectedDisaster.severity === "moderate" ? "bg-orange-500/10 border-orange-500/30" :
+                    "bg-yellow-500/10 border-yellow-500/30"
                   }`}>
-                    {selectedDisaster.severity} Alert
-                  </span>
+                    <div className="severity-dot" style={{ 
+                      backgroundColor: selectedDisaster.severity === "severe" ? "#EF4444" : 
+                        selectedDisaster.severity === "moderate" ? "#F97316" : "#EAB308" 
+                    }}></div>
+                    <span className={`text-xs font-semibold uppercase ${
+                      selectedDisaster.severity === "severe" ? "text-red-400" :
+                      selectedDisaster.severity === "moderate" ? "text-orange-400" : "text-yellow-400"
+                    }`}>
+                      {selectedDisaster.severity} Alert
+                    </span>
+                  </div>
                 </div>
+                
+                {/* Social Feed for Selected Disaster */}
+                <SocialFeed disaster={selectedDisaster} />
               </div>
             ) : (
               <div className="info-card">
@@ -604,7 +914,7 @@ function App() {
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
           />
           
-          <MapController userLocation={userLocation} flyToLocation={flyToLocation} />
+          <MapController flyToLocation={flyToLocation} />
 
           {/* User Location Marker */}
           {userLocation && (
@@ -624,7 +934,6 @@ function App() {
                 </Popup>
               </Marker>
               
-              {/* 500km Radius Circle */}
               <Circle
                 center={[userLocation.lat, userLocation.lon]}
                 radius={500000}
@@ -650,7 +959,7 @@ function App() {
               <Marker
                 key={disaster.id}
                 position={[disaster.latitude, disaster.longitude]}
-                icon={createMarkerIcon(disaster.severity, disaster.type)}
+                icon={createMarkerIcon(disaster.severity)}
                 eventHandlers={{
                   click: () => handleDisasterClick(disaster),
                 }}
@@ -663,7 +972,10 @@ function App() {
                     </div>
                     <h4 className="font-medium text-sm mb-2 leading-tight">{disaster.name}</h4>
                     <div className="text-xs space-y-1 text-zinc-400">
-                      <div>Severity: <span className={`text-${disaster.severity}`}>{disaster.severity_value.toFixed(1)}</span></div>
+                      <div>Severity: <span className={
+                        disaster.severity === "severe" ? "text-red-400" :
+                        disaster.severity === "moderate" ? "text-orange-400" : "text-yellow-400"
+                      }>{disaster.severity_value.toFixed(1)}</span></div>
                       <div>Time: {new Date(disaster.time).toLocaleString()}</div>
                       <div>Source: {disaster.source}</div>
                     </div>
