@@ -127,15 +127,28 @@ async def get_weather_alerts():
                 
                 # Get coordinates from geometry or affected zones
                 lat, lon = 39.0, -98.0  # Default to center of US
-                if geometry and geometry.get("coordinates"):
-                    coords = geometry["coordinates"]
-                    if geometry.get("type") == "Point":
-                        lon, lat = coords[0], coords[1]
-                    elif geometry.get("type") == "Polygon" and coords:
-                        # Get centroid of first polygon
-                        points = coords[0]
-                        lon = sum(p[0] for p in points) / len(points)
-                        lat = sum(p[1] for p in points) / len(points)
+                try:
+                    if geometry and geometry.get("coordinates"):
+                        coords = geometry["coordinates"]
+                        geom_type = geometry.get("type", "")
+                        if geom_type == "Point" and len(coords) >= 2:
+                            lon, lat = coords[0], coords[1]
+                        elif geom_type == "Polygon" and coords and len(coords) > 0:
+                            # Get centroid of first polygon
+                            points = coords[0]
+                            if points and len(points) > 0:
+                                lon = sum(p[0] for p in points if len(p) >= 2) / len(points)
+                                lat = sum(p[1] for p in points if len(p) >= 2) / len(points)
+                        elif geom_type == "MultiPolygon" and coords and len(coords) > 0:
+                            # Use first polygon of multipolygon
+                            if coords[0] and len(coords[0]) > 0:
+                                points = coords[0][0]
+                                if points and len(points) > 0:
+                                    lon = sum(p[0] for p in points if len(p) >= 2) / len(points)
+                                    lat = sum(p[1] for p in points if len(p) >= 2) / len(points)
+                except (TypeError, IndexError, ZeroDivisionError) as e:
+                    logger.warning(f"Could not parse geometry for weather alert: {e}")
+                    # Keep default US center coordinates
                 
                 # Determine severity
                 severity_map = {
