@@ -14,7 +14,8 @@ import {
   ZoomControl
 } from "react-leaflet";
 import L from "leaflet";
-import MarkerClusterGroup from "react-leaflet-cluster";
+import MarkerClusterGroup from "react-leaflet-markercluster";
+import "react-leaflet-markercluster/styles";
 import {
   Chart as ChartJS,
   CategoryScale,
