@@ -199,6 +199,10 @@
   animation: fadeIn 0.3s ease-out;
 }
 
+.disaster-detail-section {
+  animation: fadeIn 0.3s ease-out;
+}
+
 .disaster-type-badge {
   display: inline-flex;
   align-items: center;
@@ -218,12 +222,163 @@
   padding: 8px 12px;
   border-radius: 4px;
   margin-top: 12px;
+  border: 1px solid;
 }
 
 .severity-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
+}
+
+/* ==================== SOCIAL FEED STYLES ==================== */
+.social-feed {
+  margin-top: 16px;
+}
+
+.social-feed-container {
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.social-feed-container::-webkit-scrollbar {
+  width: 4px;
+}
+
+.social-feed-container::-webkit-scrollbar-track {
+  background: #18181B;
+  border-radius: 2px;
+}
+
+.social-feed-container::-webkit-scrollbar-thumb {
+  background: #3f3f46;
+  border-radius: 2px;
+}
+
+.social-feed-container::-webkit-scrollbar-thumb:hover {
+  background: #52525b;
+}
+
+/* Tweet Card Styles */
+.tweet-card {
+  background: #18181B;
+  border: 1px solid #27272A;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 10px;
+  transition: all 0.2s ease;
+  animation: slideUp 0.3s ease-out;
+}
+
+.tweet-card:hover {
+  background: #1f1f23;
+  border-color: #3f3f46;
+  transform: translateY(-1px);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.tweet-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.tweet-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #27272A;
+  flex-shrink: 0;
+  border: 2px solid #3f3f46;
+}
+
+.tweet-user-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.tweet-name-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tweet-display-name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #FAFAFA;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.verified-badge {
+  flex-shrink: 0;
+}
+
+.tweet-username {
+  font-size: 0.75rem;
+  color: #71717A;
+  display: block;
+  margin-top: 2px;
+}
+
+.tweet-message {
+  font-size: 0.8125rem;
+  color: #d4d4d8;
+  line-height: 1.5;
+  margin-bottom: 10px;
+  word-wrap: break-word;
+}
+
+/* Credibility Badge */
+.credibility-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  border: 1px solid;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.credibility-score {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Credibility color classes */
+.credibility-high {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.3);
+  color: #10B981;
+}
+
+.credibility-medium {
+  background: rgba(234, 179, 8, 0.15);
+  border-color: rgba(234, 179, 8, 0.3);
+  color: #EAB308;
+}
+
+.credibility-low {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: rgba(239, 68, 68, 0.3);
+  color: #EF4444;
 }
 
 /* Map container */
