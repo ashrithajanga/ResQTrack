@@ -62,11 +62,32 @@ Build a modern disaster monitoring dashboard called ResQTrack – Real-Time Disa
    - Heatmap toggle
    - My Location button
 
+### NEW: Social Media Response System ✅ (Phase 2)
+6. **Live Social Response Feed**
+   - Auto-generated simulated tweets for each disaster
+   - 300+ username pool for realistic variety
+   - Tweet cards with: avatar, display name, @username, verified badge, timestamp, message
+   - Scrollable social feed container
+
+7. **Credibility Scoring System**
+   - Weighted formula: (User Reliability × 0.4) + (Disaster Severity × 0.3) + (Tweet Similarity × 0.3)
+   - User reliability scores (50-95) for known usernames
+   - Severity weights: Severe=90, Moderate=65, Mild=40
+   - Similarity based on tweet count: 5+=90, 3-4=70, 1-2=40
+   - Color-coded badges: Green (80+), Yellow (60-79), Red (<60)
+
+8. **Disaster-Specific Message Templates**
+   - Earthquake: tremors, aftershocks, emergency alerts
+   - Wildfire: smoke, evacuations, fire spread
+   - Volcano: eruption warnings, ash advisories, lava flow
+   - Storm: flooding, wind damage, power outages
+
 ### Data Sources
 - **USGS Earthquake API**: Live, real-time earthquake data (~267 events/day)
 - **Weather.gov**: Live severe weather alerts (US only)
 - **NASA FIRMS**: MOCKED - Sample wildfire data for fire-prone regions
 - **Volcano Data**: MOCKED - Static list of 10 known active volcanoes
+- **Social Responses**: SIMULATED - Auto-generated tweets (not real social media)
 
 ---
 
@@ -75,6 +96,7 @@ Build a modern disaster monitoring dashboard called ResQTrack – Real-Time Disa
 1. **Emergency Responders** - Need quick overview of disaster locations and severity
 2. **Disaster Monitoring Professionals** - Require detailed analytics and real-time updates
 3. **General Public** - Want awareness of nearby disasters and safety information
+4. **Social Media Analysts** - Verify credibility of disaster reports
 
 ---
 
@@ -92,13 +114,16 @@ Build a modern disaster monitoring dashboard called ResQTrack – Real-Time Disa
 - [x] Hot regions navigation
 - [x] Analytics charts
 - [x] Marker clustering
+- [x] Social media response system
+- [x] Credibility scoring
 
 ### P2 (Medium Priority) - Future
 - [ ] Push notifications for nearby disasters
 - [ ] Historical disaster data archive
 - [ ] More data sources (tsunamis, floods)
 - [ ] Real NASA FIRMS API integration
-- [ ] Weather.gov global coverage (currently US only)
+- [ ] Real social media API integration (Twitter/X)
+- [ ] Weather.gov global coverage
 
 ### P3 (Nice to Have)
 - [ ] User preferences storage
@@ -106,6 +131,7 @@ Build a modern disaster monitoring dashboard called ResQTrack – Real-Time Disa
 - [ ] Social sharing features
 - [ ] Mobile app version
 - [ ] Multi-language support
+- [ ] Sentiment analysis on tweets
 
 ---
 
@@ -114,7 +140,8 @@ Build a modern disaster monitoring dashboard called ResQTrack – Real-Time Disa
 1. **Mocked Data**: Wildfire and volcano data use static/sample data
 2. **Weather Coverage**: Weather.gov only covers US territories
 3. **No Authentication**: No user preferences persistence
-4. **Real-time Refresh**: Data refreshes every 60 seconds (not true real-time)
+4. **Real-time Refresh**: Data refreshes every 60 seconds
+5. **Social Responses**: SIMULATED tweets, not from real social media APIs
 
 ---
 
@@ -131,6 +158,7 @@ Build a modern disaster monitoring dashboard called ResQTrack – Real-Time Disa
 
 1. Integrate real NASA FIRMS API with API key
 2. Add push notifications using Web Push API
-3. Implement disaster detail view with historical data
-4. Add export/share functionality
-5. Consider adding tsunami data from NOAA
+3. Integrate real Twitter/X API for social responses
+4. Implement disaster detail view with historical data
+5. Add export/share functionality
+6. Consider adding tsunami data from NOAA
